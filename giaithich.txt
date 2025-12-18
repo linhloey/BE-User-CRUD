@@ -1,0 +1,51 @@
+Giải thích cách làm Backend cho quản lý người dùng
+
+1. Create (POST /api/users)
+- Mục tiêu:
+  + Đảm bảo tuổi (age) là số nguyên.
+  + Email phải duy nhất trong cơ sở dữ liệu.
+- Cách thực hiện:
+  1. Lấy dữ liệu từ body request: name, age, email, address.
+  2. Chuẩn hóa dữ liệu:
+     - name: loại bỏ khoảng trắng đầu/cuối bằng trim()
+     - email: loại bỏ khoảng trắng và chuyển về chữ thường
+     - age: chuyển sang số nguyên bằng parseInt
+     - address: loại bỏ khoảng trắng hoặc gán chuỗi rỗng nếu không có
+  3. Kiểm tra dữ liệu hợp lệ:
+     - name và email không rỗng
+     - age là số hợp lệ (isNaN kiểm tra)
+  4. Kiểm tra email duy nhất:
+     - Sử dụng User.findOne({ email }) để tìm email đã tồn tại.
+     - Nếu tồn tại, trả về lỗi 400 với thông báo "Email đã tồn tại".
+
+2. Get (GET /api/users)
+- Cách thực hiện:
+  Sử dụng Promise.all để truy vấn song song:
+     - User.find(filter).skip(skip).limit(limit) -> lấy dữ liệu người dùng.
+     - User.countDocuments(filter) -> đếm tổng số kết quả.
+
+
+Giải thích cách làm Frontend cho quản lý người dùng
+
+1. Số thứ tự tăng theo page
+- Cách thực hiện:
+  1. Trong component UserTable, STT được tính bằng công thức:
+       STT = (page - 1) * limit + index + 1
+     - page: số trang hiện tại
+     - limit: số dòng trên mỗi trang
+     - index: vị trí của dòng trong mảng users (bắt đầu từ 0)
+  2. Nhờ công thức này:
+     - Trang 1: STT từ 1 → limit
+     - Trang 2: STT từ limit+1 → 2*limit
+     - Trang n: STT từ (n-1)*limit + 1 → n*limit
+
+2. Chuẩn hóa dữ liệu đầu vào trước khi gửi Backend
+- Cách thực hiện:
+  1. Trong component UserModal:
+     - Lấy dữ liệu từ input fields (name, age, email, address) và lưu vào state formData.
+     - Khi gửi (handleSubmit):
+       - name: formData.name.trim() → loại bỏ khoảng trắng đầu/cuối
+       - email: formData.email.trim().toLowerCase() → loại bỏ khoảng trắng và chuyển chữ thường
+       - age: Number(formData.age) → chuyển sang số
+       - address: formData.address.trim() → loại bỏ khoảng trắng
+  2. Sau khi chuẩn hóa, dữ liệu được gửi lên Backend bằng fetch (POST hoặc PUT).
